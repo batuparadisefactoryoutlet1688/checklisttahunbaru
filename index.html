@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist Persiapan Malam Tahun Baru 2027</title>
+<style>
+:root{--bg:#f5f4f0;--card:#fff;--text:#1d1d24;--muted:#6b6b76;--line:#e4e2dc;--accent:#b3261e;--ok:#1e7a46}
+@media (prefers-color-scheme:dark){:root{--bg:#131318;--card:#1d1d24;--text:#eeeef2;--muted:#9c9ca8;--line:#30303a;--accent:#ff6f61;--ok:#55c98a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,sans-serif}
+main,.top>div{max-width:640px;margin:0 auto;padding:0 14px}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;z-index:2}
+h1{margin:0;font-size:1.25rem}
+.sum{color:var(--muted);font-size:.9rem;margin:2px 0 8px}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+.tools{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+input[type=search],.note{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+input[type=search]{flex:1;min-width:140px}
+button{font:inherit;font-size:.85rem;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+summary{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;font-weight:600;cursor:pointer}
+summary span{color:var(--muted);font-weight:400;white-space:nowrap}
+details.full summary span{color:var(--ok);font-weight:600}
+.item{border-top:1px solid var(--line);padding:4px 14px}
+.row{display:flex;align-items:center;gap:10px}
+.row label{display:flex;align-items:center;gap:12px;flex:1;padding:8px 0;cursor:pointer}
+.row input{width:22px;height:22px;flex:none;accent-color:var(--ok)}
+.qty{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.done .name{text-decoration:line-through;color:var(--muted)}
+.note{width:100%;margin:0 0 8px;font-size:.9rem}
+.foot{color:var(--muted);font-size:.85rem;margin:20px 0 40px}
+.mini{padding:4px 0;min-width:34px;height:34px;flex:none}
+.sub{margin-left:34px;border-left:2px solid var(--line);padding-left:10px}
+.add{margin:6px 0 8px;display:flex;gap:6px;flex-wrap:wrap}
+.add input{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+.add .nm{flex:1 1 150px}.add .jm{width:90px}
+.link{border:0;background:none;color:var(--accent);padding:8px 0;font-weight:600}
+.catfoot{border-top:1px solid var(--line);padding:0 14px}
+summary .t{flex:1;color:var(--text);font-weight:600;white-space:normal}
+#status{font-size:.8rem;color:var(--muted);margin-top:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div>
+  <h1>🎆 Checklist Persiapan Malam Tahun Baru 2027</h1>
+  <div class="sum" id="sum"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="status">Memuat…</div>
+  <div class="tools">
+    <input type="search" id="cari" placeholder="Cari item atau catatan" aria-label="Cari">
+    <button data-f="all" aria-pressed="true">Semua</button>
+    <button data-f="todo" aria-pressed="false">Belum</button>
+    <button data-f="done" aria-pressed="false">Selesai</button>
+  </div>
+</div></header>
+<main>
+  <div id="list"></div>
+  <div id="newcat"></div>
+  <p class="foot"><button id="reset">Hapus semua centang</button></p>
+</main>
+<noscript>Aktifkan JavaScript untuk memakai checklist ini.</noscript>
+<script type="module">
+// ===== 1. CONFIG FIREBASE (sudah terisi) =====
+const firebaseConfig = {
+  apiKey: "AIzaSyCcTbCCQ3Vv25oAzYvBCWXSVV_ADmnBkDU",
+  authDomain: "jimmy-b3eff.firebaseapp.com",
+  databaseURL: "https://jimmy-b3eff-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "jimmy-b3eff",
+  storageBucket: "jimmy-b3eff.firebasestorage.app",
+  messagingSenderId: "273569236553",
+  appId: "1:273569236553:web:8c3976dd6dad98c0256198"
+};
+// ===== 2. Daftar awal (hanya dipakai saat database masih kosong) =====
+const DATA = [
+ ["kostum","Kostum",["Momoko","Bubu","Shiryu","Hanzo","Hayato","Minato","Miyuki","Shion","Karin","Yamato","Takeshi","Orochi","Onimusha","Tengu","Raijin","Haruka","Hibiki","Hana","Rui","Kitsune","Nami","Fumika","Sayuri","Dokugan","Rokugan"]],
+ ["properti","Properti Drama",[["Bom asap merah",3],["Bom asap putih",2],["Semprot jaring",2],"Batu samurai",["Pedang boken",5],["Kursi kekuasaan",1],["Pedang cahaya",16]]],
+ ["panggung","Panggung",["Panggung BP","Banner panggung PCP","Panggung Zero Six"]],
+ ["game-zs","Game Zero Six",["Game sesuai pilihan"]],
+ ["game-bp","Game Hotel BP",[["Gulungan",18],["Omamori",24],["Spirit card",25],["Kartu undian",61],["Stamp",5],"Penjelasan di FO"]],
+ ["game-pcp","Game PCP",[["Kartu undian",51],"Sticker centang","Penjelasan di FO dan team"]],
+ ["band-bp","Band BP",["Set list lagu"]],
+ ["band-pcp","Band PCP",["Set list lagu","Set list game"]],
+ ["band-zs","Band Zero Six",["Set list lagu","Set list game"]],
+ ["hadiah-bp","Hadiah BP",[["Tumbler",18],["Kipas",24],["Mangkuk",25]]],
+ ["hadiah-pcp","Hadiah PCP",[["Payung",5],["Topi",5],["Voucher kamar hotel",3]]],
+ ["hadiah-zs","Hadiah Zero Six",[["Payung",5],["Topi",5],["Tumbler",5],"Voucher belanja"]]
+];
+const SDK="https://www.gstatic.com/firebasejs/13.5.1/";
+const KEY="checklist-ny2027-v2";
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+function seed(){
+  const d={v:1,cats:{},items:{}};
+  DATA.forEach(([cid,t,items],i)=>{
+    d.cats[cid]={t,o:i};
+    items.forEach((it,j)=>{
+      const [n,q]=Array.isArray(it)?it:[it];
+      d.items[cid+"-"+String(j).padStart(2,"0")]={cat:cid,n,q:q||0,c:false,o:j};
+    });
+  });
+  return d;
+}
+
+let data={cats:{},items:{}}, ready=false, filter="all";
+let apply=()=>{};          // apply({"items/ID/c":true}) ; null = hapus
+const write=u=>{if(ready)apply(u)};
+
+/* ---------- tampilan ---------- */
+const cache=new Map();
+const make=(key,fn)=>{if(!cache.has(key))cache.set(key,fn());return cache.get(key)};
+const place=(parent,nodes)=>{ // urutkan tanpa memindahkan yang sudah benar (fokus aman)
+  nodes.forEach((n,i)=>{if(parent.children[i]!==n)parent.insertBefore(n,parent.children[i]||null)});
+  while(parent.children.length>nodes.length)parent.lastChild.remove();
+};
+const sorted=obj=>Object.entries(obj||{}).sort((a,b)=>(a[1].o??0)-(b[1].o??0)||a[0].localeCompare(b[0]));
+
+function addForm(label,withQty,onAdd){
+  const open=el("button",{type:"button",className:"link",textContent:label});
+  const nm=el("input",{className:"nm",placeholder:"Nama",maxLength:80});
+  const jm=el("input",{className:"jm",type:"number",min:"0",placeholder:"Jumlah",hidden:!withQty});
+  const ok=el("button",{textContent:"Tambah"}), no=el("button",{type:"button",textContent:"Tutup"});
+  const form=el("form",{className:"add",hidden:true},nm,jm,ok,no);
+  open.onclick=()=>{form.hidden=false;open.hidden=true;nm.focus()};
+  no.onclick=()=>{form.hidden=true;open.hidden=false};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const name=nm.value.trim();
+    if(!name||!ready)return;
+    onAdd(name,Math.max(0,parseInt(jm.value)||0));
+    nm.value=jm.value="";nm.focus();
+  };
+  const wrap=el("div",{},open,form);
+  wrap.start=()=>open.onclick();
+  return wrap;
+}
+const btn=(text,title,fn)=>{const b=el("button",{type:"button",className:"mini",textContent:text,title});b.setAttribute("aria-label",title);b.onclick=fn;return b};
+
+function itemNode(id,isSub){
+  return make("i:"+id,()=>{
+    const check=el("input",{type:"checkbox"}), name=el("span",{className:"name"}), qty=el("span",{className:"qty"});
+    const note=el("input",{className:"note",placeholder:"Catatan / PIC"});
+    const node=el("div",{className:isSub?"sub":"item"});
+    const row=el("div",{className:"row"},el("label",{},check,name),qty);
+    const main=el("div",{className:"main"},row,note);
+    node.append(main);
+    const r={node,main,check,name,qty,note,open:false};
+    if(!isSub){
+      r.subs=el("div");
+      r.add=addForm("+ Tambah sub",true,(n,q)=>write({["items/"+newId()]:{cat:data.items[id].cat,parent:id,n,q,c:false,o:Date.now()}}));
+      r.add.className="sub";
+      r.add.firstChild.hidden=true;
+      row.append(btn("+","Tambah sub",()=>r.add.start()));
+      r.add.querySelector("button[type=button]:not(.link)").addEventListener("click",()=>r.add.firstChild.hidden=true);
+      node.append(r.subs,r.add);
+    }
+    row.append(
+      btn("✎","Catatan / PIC",()=>{r.open=!r.open;note.hidden=!r.open&&!note.value;if(r.open)note.focus()}),
+      btn("✕","Hapus",()=>{
+        if(!confirm('Hapus "'+data.items[id].n+'"'+(isSub?"":" beserta sub-nya")+"?"))return;
+        const u={["items/"+id]:null};
+        for(const [k,v] of Object.entries(data.items))if(v.parent===id)u["items/"+k]=null;
+        write(u);
+      }));
+    check.onchange=()=>write({["items/"+id+"/c"]:check.checked});
+    note.oninput=()=>write({["items/"+id+"/note"]:note.value});
+    return r;
+  });
+}
+
+function catNode(cid){
+  return make("c:"+cid,()=>{
+    const title=el("span",{className:"t"}), count=el("span"), rows=el("div");
+    const del=btn("✕","Hapus kategori",e=>{
+      e.preventDefault();
+      if(!confirm('Hapus kategori "'+data.cats[cid].t+'" beserta semua isinya?'))return;
+      const u={["cats/"+cid]:null};
+      for(const [k,v] of Object.entries(data.items))if(v.cat===cid)u["items/"+k]=null;
+      write(u);
+    });
+    const add=addForm("+ Tambah item",true,(n,q)=>write({["items/"+newId()]:{cat:cid,n,q,c:false,o:Date.now()}}));
+    add.className="catfoot";
+    const node=el("details",{open:true},el("summary",{},title,count,del),rows,add);
+    return {node,title,count,rows,add};
+  });
+}
+
+function render(){
+  const q=$("cari").value.trim().toLowerCase(), filtering=q||filter!=="all";
+  const items=sorted(data.items).filter(([,v])=>v.n);
+  let done=0,total=0;
+  const match=(v,t)=>(filter==="all"||(filter==="done")===!!v.c)&&(v.n+" "+(v.note||"")+" "+t).toLowerCase().includes(q);
+  const fill=(r,v)=>{
+    r.name.textContent=v.n;
+    r.qty.textContent=v.q?v.q+" pcs":"";
+    r.check.checked=!!v.c;
+    r.main.classList.toggle("done",!!v.c);
+    if(document.activeElement!==r.note)r.note.value=v.note||"";
+    r.note.hidden=!r.open&&!r.note.value;
+  };
+  const shownCats=[];
+  sorted(data.cats).filter(([,c])=>c.t).forEach(([cid,c],i)=>{
+    const g=catNode(cid), tops=[];
+    let d=0,t=0;
+    items.filter(([,v])=>v.cat===cid&&!v.parent).forEach(([id,v])=>{
+      const r=itemNode(id,false); fill(r,v);
+      const subs=items.filter(([,s])=>s.parent===id);
+      [v,...subs.map(s=>s[1])].forEach(x=>{t++;if(x.c)d++});
+      const vis=subs.filter(([,s])=>match(s,c.t+" "+v.n));
+      place(r.subs,vis.map(([sid,s])=>{const sr=itemNode(sid,true);fill(sr,s);return sr.node}));
+      if(match(v,c.t)||vis.length)tops.push(r.node);
+    });
+    place(g.rows,tops);
+    g.title.textContent=(i+1)+". "+c.t;
+    g.count.textContent=d+" / "+t+" selesai";
+    g.node.classList.toggle("full",t>0&&d===t);
+    done+=d;total+=t;
+    if(!filtering||tops.length)shownCats.push(g.node);
+  });
+  place($("list"),shownCats);
+  const pct=total?Math.round(done/total*100):0;
+  $("sum").textContent=done+" dari "+total+" selesai ("+pct+"%)";
+  $("bar").style.width=pct+"%";
+}
+
+$("newcat").append(addForm("+ Tambah kategori (contoh: Armor)",false,t=>write({["cats/"+newId()]:{t,o:Date.now()}})));
+$("cari").oninput=render;
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render();
+});
+$("reset").onclick=()=>{
+  if(!confirm("Hapus SEMUA centang? Ini berlaku untuk semua orang."))return;
+  const u={};
+  for(const k in data.items)u["items/"+k+"/c"]=false;
+  write(u);
+};
+
+/* ---------- penyimpanan ---------- */
+function startLocal(){
+  try{data=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){data=seed()}
+  data.cats||={};data.items||={};
+  apply=u=>{
+    for(const [path,val] of Object.entries(u)){
+      const keys=path.split("/"), last=keys.pop();
+      const obj=keys.reduce((o,k)=>o[k]||={},data);
+      if(val===null)delete obj[last];else obj[last]=val;
+    }
+    try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+    render();
+  };
+  ready=true;
+  $("status").textContent="⚠️ Mode lokal: belum realtime (config Firebase belum diisi)";
+  render();
+}
+async function startOnline(){
+  const fail=e=>{console.error(e);$("status").textContent="❌ Gagal terhubung ke database. Cek config, rules, dan internet."};
+  try{
+    const [{initializeApp},{getDatabase,ref,onValue,update,runTransaction}]=
+      await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-database.js")]);
+    const db=getDatabase(initializeApp(firebaseConfig)), root=ref(db,"checklist");
+    apply=u=>update(root,u).catch(fail);
+    onValue(root,snap=>{
+      const v=snap.val();
+      if(!v){runTransaction(root,cur=>cur||seed()).catch(fail);return}
+      data={cats:v.cats||{},items:v.items||{}};
+      ready=true;render();
+    },fail);
+    onValue(ref(db,".info/connected"),s=>{
+      $("status").textContent=s.val()?"🟢 Realtime tersambung":"🟠 Menyambungkan… perubahan belum terkirim";
+    });
+  }catch(e){fail(e)}
+}
+firebaseConfig.databaseURL?startOnline():startLocal();
+</script>
+</body>
+</html>
